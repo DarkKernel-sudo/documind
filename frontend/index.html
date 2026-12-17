@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DocuMind</title>
+    <style>
+      :root {
+        --bg: #0b0d13;
+        --panel: #12151d;
+        --card: #181c27;
+        --line: #232838;
+        --text: #e7e9f0;
+        --muted: #8b92a8;
+        --accent: #6c8cff;
+        --accent2: #8b6cff;
+        --danger: #ff6b7a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family:
+          Inter,
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        overflow: hidden;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: 0;
+        color: inherit;
+      }
+
+      /* Sidebar */
+      aside {
+        width: 300px;
+        background: var(--panel);
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+      }
+      .brand {
+        padding: 20px 20px 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 19px;
+        letter-spacing: 0.2px;
+      }
+      .logo {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        display: grid;
+        place-items: center;
+        font-size: 17px;
+      }
+      .upload {
+        margin: 6px 16px 14px;
+        padding: 12px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        color: #fff;
+        font-weight: 600;
+        font-size: 14px;
+        transition: 0.15s;
+      }
+      .upload:hover {
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+      }
+      .label {
+        padding: 0 20px 8px;
+        font-size: 11px;
+        letter-spacing: 1.2px;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+      #docs {
+        flex: 1;
+        overflow: auto;
+        padding: 0 12px 16px;
+      }
+      .doc {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 12px;
+        margin-bottom: 6px;
+        border-radius: 12px;
+        background: transparent;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: 0.12s;
+      }
+      .doc:hover {
+        background: var(--card);
+      }
+      .doc.active {
+        background: var(--card);
+        border-color: var(--accent);
+      }
+      .doc .ico {
+        font-size: 18px;
+      }
+      .doc .meta {
+        flex: 1;
+        min-width: 0;
+      }
+      .doc .name {
+        font-size: 14px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .doc .sub {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .del {
+        opacity: 0;
+        background: transparent;
+        color: var(--danger);
+        font-size: 18px;
+        line-height: 1;
+        padding: 4px 8px;
+        border-radius: 8px;
+      }
+      .doc:hover .del {
+        opacity: 1;
+      }
+      .del:hover {
+        background: rgba(255, 107, 122, 0.12);
+      }
+      .empty-docs {
+        color: var(--muted);
+        font-size: 13px;
+        padding: 8px;
+      }
+
+      /* Main */
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .top {
+        padding: 14px 24px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--panel);
+      }
+      .title {
+        flex: 1;
+        min-width: 0;
+        font-weight: 600;
+        font-size: 15px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .title small {
+        display: block;
+        font-weight: 400;
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 2px;
+      }
+      .chip {
+        background: var(--card);
+        border: 1px solid var(--line);
+        padding: 8px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        transition: 0.12s;
+      }
+      .chip:hover {
+        border-color: var(--accent);
+        background: #1d2232;
+      }
+      #status {
+        color: var(--accent);
+        font-size: 13px;
+        min-width: 90px;
+        text-align: right;
+      }
+
+      #chat {
+        flex: 1;
+        overflow: auto;
+        padding: 28px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        scroll-behavior: smooth;
+      }
+      .welcome {
+        margin: auto;
+        text-align: center;
+        max-width: 420px;
+        color: var(--muted);
+      }
+      .welcome .big {
+        font-size: 42px;
+        margin-bottom: 10px;
+      }
+      .welcome h2 {
+        color: var(--text);
+        margin: 0 0 8px;
+        font-size: 22px;
+      }
+      .welcome p {
+        margin: 0;
+        line-height: 1.6;
+        font-size: 14px;
+      }
+
+      .msg {
+        max-width: 78%;
+        padding: 12px 16px;
+        border-radius: 16px;
+        line-height: 1.6;
+        font-size: 14.5px;
+        animation: pop 0.18s ease-out;
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .msg.user {
+        align-self: flex-end;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        color: #fff;
+        border-bottom-right-radius: 4px;
+        white-space: pre-wrap;
+      }
+      .msg.assistant,
+      .msg.info {
+        align-self: flex-start;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-bottom-left-radius: 4px;
+      }
+      .msg.error {
+        align-self: flex-start;
+        background: rgba(255, 107, 122, 0.1);
+        border: 1px solid rgba(255, 107, 122, 0.4);
+        color: #ffb3bb;
+      }
+      .msg p {
+        margin: 0 0 8px;
+      }
+      .msg p:last-child {
+        margin-bottom: 0;
+      }
+      .msg h1,
+      .msg h2,
+      .msg h3 {
+        margin: 14px 0 8px;
+        font-size: 16px;
+      }
+      .msg h1:first-child,
+      .msg h2:first-child,
+      .msg h3:first-child {
+        margin-top: 0;
+      }
+      .msg ul,
+      .msg ol {
+        margin: 6px 0 10px;
+        padding-left: 22px;
+      }
+      .msg li {
+        margin: 3px 0;
+      }
+      .msg strong {
+        color: #fff;
+      }
+      .msg hr {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 12px 0;
+      }
+      .msg code {
+        background: #0b0d13;
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 13px;
+      }
+      .msg pre {
+        background: #0b0d13;
+        padding: 12px;
+        border-radius: 10px;
+        overflow: auto;
+      }
+      .pages {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--line);
+      }
+      .pages span {
+        font-size: 11px;
+        background: #222842;
+        color: #a9b8ff;
+        padding: 3px 9px;
+        border-radius: 20px;
+      }
+      .pages b {
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 500;
+        align-self: center;
+      }
+
+      .typing {
+        align-self: flex-start;
+        display: flex;
+        gap: 5px;
+        padding: 14px 18px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+      }
+      .typing i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--muted);
+        animation: b 1s infinite;
+      }
+      .typing i:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+      .typing i:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+      @keyframes b {
+        0%,
+        80%,
+        100% {
+          opacity: 0.3;
+          transform: none;
+        }
+        40% {
+          opacity: 1;
+          transform: translateY(-4px);
+        }
+      }
+
+      form {
+        display: flex;
+        gap: 10px;
+        padding: 16px 24px 20px;
+        background: var(--bg);
+      }
+      .inputwrap {
+        flex: 1;
+        display: flex;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        transition: 0.12s;
+      }
+      .inputwrap:focus-within {
+        border-color: var(--accent);
+      }
+      #q {
+        flex: 1;
+        background: transparent;
+        border: 0;
+        outline: 0;
+        color: var(--text);
+        padding: 14px 16px;
+        font-size: 14.5px;
+        font-family: inherit;
+      }
+      .send {
+        padding: 0 22px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        color: #fff;
+        font-weight: 600;
+      }
+      .send:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      input[type="file"] {
+        display: none;
+      }
+
+      @media (max-width: 760px) {
+        aside {
+          display: none;
+        }
+        .msg {
+          max-width: 92%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <div class="brand">
+        <div class="logo">&#128196;</div>
+        DocuMind
+      </div>
+      <button class="upload" onclick="document.getElementById('f').click()">
+        + Upload PDF
+      </button>
+      <input type="file" id="f" accept="application/pdf" />
+      <div class="label">Your documents</div>
+      <div id="docs"></div>
+    </aside>
+
+    <main>
+      <div class="top">
+        <div class="title" id="title">
+          No document selected<small>Upload or pick a PDF to begin</small>
+        </div>
+        <span id="status"></span>
+        <button class="chip" onclick="runSummary()">Summarize</button>
+        <button class="chip" onclick="runExtract()">Extract info</button>
+        <button class="chip" onclick="newChat()">New chat</button>
+      </div>
+      <div id="chat"></div>
+      <form onsubmit="send(event)">
+        <div class="inputwrap">
+          <input
+            type="text"
+            id="q"
+            placeholder="Ask anything about the selected document..."
+            autocomplete="off"
+          />
+        </div>
+        <button class="send" id="sendBtn">Send</button>
+      </form>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+    <script>
+      let docId = null,
+        convId = null,
+        docs = [];
+      const $ = (id) => document.getElementById(id);
+
+      function welcome() {
+        $("chat").innerHTML =
+          `<div class="welcome"><div class="big">&#128214;</div>
+    <h2>${docId ? "Ask your document anything" : "Welcome to DocuMind"}</h2>
+    <p>${docId ? "Type a question below, or use Summarize and Extract info at the top." : "Upload a PDF on the left, then ask questions, get summaries and pull out key information."}</p></div>`;
+      }
+      function clearWelcome() {
+        const w = document.querySelector(".welcome");
+        if (w) w.remove();
+      }
+
+      function add(cls, text, pages) {
+        clearWelcome();
+        const d = document.createElement("div");
+        d.className = "msg " + cls;
+        if (cls === "user" || cls === "error") d.textContent = text;
+        else d.innerHTML = DOMPurify.sanitize(marked.parse(text));
+        if (pages && pages.length) {
+          const p = document.createElement("div");
+          p.className = "pages";
+          p.innerHTML =
+            "<b>Sources</b>" +
+            pages.map((n) => `<span>Page ${n}</span>`).join("");
+          d.appendChild(p);
+        }
+        $("chat").appendChild(d);
+        $("chat").scrollTop = $("chat").scrollHeight;
+      }
+
+      function busy(text) {
+        $("status").textContent = text || "";
+        $("sendBtn").disabled = !!text;
+        document.querySelectorAll(".typing").forEach((t) => t.remove());
+        if (text && text !== "Uploading...") {
+          clearWelcome();
+          const t = document.createElement("div");
+          t.className = "typing";
+          t.innerHTML = "<i></i><i></i><i></i>";
+          $("chat").appendChild(t);
+          $("chat").scrollTop = $("chat").scrollHeight;
+        }
+      }
+
+      async function api(url, opts) {
+        const r = await fetch(url, opts);
+        const t = await r.text();
+        let j;
+        try {
+          j = JSON.parse(t);
+        } catch {
+          j = { detail: t };
+        }
+        if (!r.ok) throw new Error(j.detail || "Request failed");
+        return j;
+      }
+
+      function setTitle() {
+        const d = docs.find((x) => x.id === docId);
+        $("title").innerHTML = d
+          ? `${esc(d.filename)}<small>${d.pages} pages</small>`
+          : "No document selected<small>Upload or pick a PDF to begin</small>";
+      }
+      const esc = (s) =>
+        s.replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+
+      async function loadDocs() {
+        docs = await api("/documents");
+        const box = $("docs");
+        box.innerHTML = "";
+        if (!docs.length)
+          box.innerHTML = '<div class="empty-docs">No documents yet.</div>';
+        docs.forEach((d) => {
+          const el = document.createElement("div");
+          el.className = "doc" + (d.id === docId ? " active" : "");
+          el.innerHTML = `<div class="ico">&#128221;</div><div class="meta"><div class="name">${esc(d.filename)}</div><div class="sub">${d.pages} pages</div></div>`;
+          const del = document.createElement("button");
+          del.className = "del";
+          del.textContent = "\u00D7";
+          del.title = "Delete document";
+          del.onclick = async (e) => {
+            e.stopPropagation();
+            if (!confirm(`Delete "${d.filename}" and all its chats?`)) return;
+            try {
+              await api("/documents/" + d.id, { method: "DELETE" });
+              if (docId === d.id) {
+                docId = null;
+                convId = null;
+                welcome();
+              }
+              await loadDocs();
+              setTitle();
+            } catch (err) {
+              alert(err.message);
+            }
+          };
+          el.appendChild(del);
+          el.onclick = () => selectDoc(d.id);
+          box.appendChild(el);
+        });
+        setTitle();
+      }
+
+      async function selectDoc(id) {
+        docId = id;
+        convId = null;
+        welcome();
+        await loadDocs();
+        try {
+          const convs = await api(`/documents/${id}/conversations`);
+          if (convs.length) {
+            convId = convs[0].id;
+            const c = await api(`/conversations/${convId}`);
+            if (c.messages.length) clearWelcome();
+            c.messages.forEach((m) => add(m.role, m.content, m.pages));
+          }
+        } catch (err) {
+          add("error", err.message);
+        }
+      }
+
+      function newChat() {
+        convId = null;
+        welcome();
+      }
+
+      $("f").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        busy("Uploading...");
+        const fd = new FormData();
+        fd.append("file", file);
+        try {
+          const d = await api("/documents", { method: "POST", body: fd });
+          busy("");
+          await selectDoc(d.id);
+        } catch (err) {
+          busy("");
+          alert(err.message);
+        }
+        e.target.value = "";
+      };
+
+      async function send(e) {
+        e.preventDefault();
+        if (!docId) return alert("Select a document first");
+        const q = $("q").value.trim();
+        if (!q) return;
+        $("q").value = "";
+        add("user", q);
+        busy("Thinking...");
+        try {
+          const r = await api(`/documents/${docId}/ask`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: q, conversation_id: convId }),
+          });
+          convId = r.conversation_id;
+          busy("");
+          add("assistant", r.answer, r.pages);
+        } catch (err) {
+          busy("");
+          add("error", "Error: " + err.message);
+        }
+      }
+
+      async function runSummary() {
+        if (!docId) return alert("Select a document first");
+        busy("Summarizing...");
+        try {
+          const r = await api(`/documents/${docId}/summary`, {
+            method: "POST",
+          });
+          busy("");
+          add("info", r.summary);
+        } catch (err) {
+          busy("");
+          add("error", "Error: " + err.message);
+        }
+      }
+
+      function extractToMd(r) {
+        if (r.raw) return r.raw;
+        const L = (t, a) =>
+          a && a.length
+            ? `**${t}**\n` +
+              a
+                .map(
+                  (x) => `- ${typeof x === "object" ? JSON.stringify(x) : x}`,
+                )
+                .join("\n") +
+              "\n\n"
+            : "";
+        let s = `### ${r.title || "Extracted information"}\n`;
+        if (r.document_type) s += `*${r.document_type}*\n\n`;
+        s +=
+          L("People", r.people) +
+          L("Organizations", r.organizations) +
+          L("Dates", r.dates);
+        s += L(
+          "Amounts",
+          (r.amounts || []).map((a) => `${a.label}: **${a.value}**`),
+        );
+        s += L("Key terms", r.key_terms) + L("Action items", r.action_items);
+        return s;
+      }
+
+      async function runExtract() {
+        if (!docId) return alert("Select a document first");
+        busy("Extracting...");
+        try {
+          const r = await api(`/documents/${docId}/extract`, {
+            method: "POST",
+          });
+          busy("");
+          add("info", extractToMd(r));
+        } catch (err) {
+          busy("");
+          add("error", "Error: " + err.message);
+        }
+      }
+
+      welcome();
+      loadDocs();
+    </script>
+  </body>
+</html>
