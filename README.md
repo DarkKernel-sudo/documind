@@ -52,8 +52,6 @@ documind/
       llm.py           # Q&A, summary and extraction prompts, retries
   frontend/
     index.html         # web UI
-  samples/
-    Nova_Cafe_Business_Plan.pdf   # test document
   requirements.txt
   .env.example
 ```
@@ -99,7 +97,7 @@ uvicorn app.main:app --reload
 
 Open http://127.0.0.1:8000 for the app, or http://127.0.0.1:8000/docs for the interactive API docs.
 
-To try it quickly, upload `samples/Nova_Cafe_Business_Plan.pdf` and ask "When is Nova Cafe planned to open?"
+Upload any text-based PDF to try it out.
 
 ## Configuration
 
